@@ -11,7 +11,7 @@ import com.mycompany.proyectorpg_poo.Archer;
 public class ArcherFactory extends CharacterFactory {
 
     @Override
-    public Character createCharacter(String name, int level, int maxHealth) {
-        return new Archer(name, level, maxHealth);
+    public Character createCharacter(String name, int maxHealth) {
+        return new Archer(name, 1, maxHealth);
     }
 }

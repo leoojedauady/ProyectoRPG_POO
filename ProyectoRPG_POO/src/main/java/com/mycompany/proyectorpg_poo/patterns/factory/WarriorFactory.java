@@ -11,7 +11,7 @@ import com.mycompany.proyectorpg_poo.Warrior;
 public class WarriorFactory extends CharacterFactory {
 
     @Override
-    public Character createCharacter(String name, int level, int maxHealth) {
-        return new Warrior(name, level, maxHealth);
+    public Character createCharacter(String name, int maxHealth) {
+        return new Warrior(name, 1, maxHealth);
     }
 }

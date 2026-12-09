@@ -2,10 +2,9 @@ package com.mycompany.proyectorpg_poo.model.enemies;
 
 import com.mycompany.proyectorpg_poo.InvalidCharacterStateException;
 import com.mycompany.proyectorpg_poo.interfaces.Combatant;
-import com.mycompany.proyectorpg_poo.interfaces.DamageType;
 
 /**
- * Enemigo resistente: recibe la mitad del daño de los ataques físicos.
+ * Enemigo resistente: tiene más defensa que los demás.
  *
  * @author LeoMija
  */
@@ -16,7 +15,7 @@ public class Skeleton extends Enemy {
         super("Skeleton", level,
                 60 + (level - 1) * 10,  // vida
                 20 + (level - 1) * 2,   // ataque
-                8 + (level - 1),        // defensa
+                12 + (level - 1),       // defensa
                 35 * level,             // experiencia
                 15 * level);            // oro
     }
@@ -27,17 +26,7 @@ public class Skeleton extends Enemy {
         turnCount++;
 
         System.out.println(name + " golpea con su espada oxidada.");
-        target.receiveDamage(attack, DamageType.PHYSICAL);
-    }
-
-    // los huesos aguantan los golpes, pero no la magia
-    @Override
-    protected int calculateDamage(int damage, DamageType type) {
-        int finalDamage = super.calculateDamage(damage, type);
-        if (type == DamageType.PHYSICAL) {
-            finalDamage = finalDamage / 2;
-        }
-        return finalDamage;
+        target.receiveDamage(attack);
     }
 
     @Override

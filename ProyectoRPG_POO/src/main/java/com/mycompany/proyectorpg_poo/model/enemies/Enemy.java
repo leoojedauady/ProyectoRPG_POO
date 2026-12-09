@@ -2,7 +2,6 @@ package com.mycompany.proyectorpg_poo.model.enemies;
 
 import com.mycompany.proyectorpg_poo.InvalidCharacterStateException;
 import com.mycompany.proyectorpg_poo.interfaces.Combatant;
-import com.mycompany.proyectorpg_poo.interfaces.DamageType;
 import java.io.Serializable;
 
 /**
@@ -36,12 +35,7 @@ public abstract class Enemy implements Combatant, Serializable {
         this.turnCount = 0;
     }
 
-    /**
-     * Ataca a un objetivo. Cada enemigo tiene su propia forma de atacar.
-     *
-     * @param target Objetivo del ataque.
-     * @throws InvalidCharacterStateException Si el enemigo o el objetivo ya están derrotados.
-     */
+    // cada enemigo ataca a su manera
     public abstract void attack(Combatant target) throws InvalidCharacterStateException;
 
     public abstract String getEnemyType();
@@ -56,22 +50,17 @@ public abstract class Enemy implements Combatant, Serializable {
     }
 
     @Override
-    public void receiveDamage(int damage, DamageType type) throws InvalidCharacterStateException {
+    public void receiveDamage(int damage) throws InvalidCharacterStateException {
         if (!isAlive()) {
             throw new InvalidCharacterStateException("El enemigo " + name + " ya fue derrotado.");
         }
 
-        int finalDamage = calculateDamage(damage, type);
+        int finalDamage = Math.max(0, damage - defense);
         health -= finalDamage;
         health = Math.max(health, 0);
 
         System.out.println(name + " recibió " + finalDamage +
                 " de daño. Vida: " + health + "/" + maxHealth);
-    }
-
-    // cada enemigo puede cambiar como le afecta el daño
-    protected int calculateDamage(int damage, DamageType type) {
-        return Math.max(0, damage - defense);
     }
 
     @Override

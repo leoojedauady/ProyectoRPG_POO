@@ -17,12 +17,5 @@ public interface Combatant {
 
     boolean isAlive();
 
-    /**
-     * Recibe daño de un ataque.
-     *
-     * @param damage Cantidad de daño.
-     * @param type Tipo de daño (físico o mágico).
-     * @throws InvalidCharacterStateException Si ya está derrotado.
-     */
-    void receiveDamage(int damage, DamageType type) throws InvalidCharacterStateException;
+    void receiveDamage(int damage) throws InvalidCharacterStateException;
 }

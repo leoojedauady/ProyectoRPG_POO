@@ -73,14 +73,12 @@
                           <Group type="103" groupAlignment="0" attributes="0">
                               <Component id="lblName" alignment="0" min="-2" max="-2" attributes="0"/>
                               <Component id="lblType" alignment="0" min="-2" max="-2" attributes="0"/>
-                              <Component id="lblLevel" alignment="0" min="-2" max="-2" attributes="0"/>
                               <Component id="lblHealth" alignment="0" min="-2" max="-2" attributes="0"/>
                           </Group>
                           <EmptySpace max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="0" attributes="0">
                               <Component id="txtName" alignment="0" pref="150" max="32767" attributes="0"/>
                               <Component id="cmbType" alignment="0" max="32767" attributes="0"/>
-                              <Component id="spnLevel" alignment="0" max="32767" attributes="0"/>
                               <Component id="txtHealth" alignment="0" max="32767" attributes="0"/>
                           </Group>
                       </Group>
@@ -107,11 +105,6 @@
                   <Group type="103" groupAlignment="3" attributes="0">
                       <Component id="lblType" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="cmbType" alignment="3" min="-2" max="-2" attributes="0"/>
-                  </Group>
-                  <EmptySpace max="-2" attributes="0"/>
-                  <Group type="103" groupAlignment="3" attributes="0">
-                      <Component id="lblLevel" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="spnLevel" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
@@ -155,18 +148,6 @@
           <AuxValues>
             <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
           </AuxValues>
-        </Component>
-        <Component class="javax.swing.JLabel" name="lblLevel">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="Nivel:"/>
-          </Properties>
-        </Component>
-        <Component class="javax.swing.JSpinner" name="spnLevel">
-          <Properties>
-            <Property name="model" type="javax.swing.SpinnerModel" editor="org.netbeans.modules.form.editors2.SpinnerModelEditor">
-              <SpinnerModel initial="1" maximum="100" minimum="1" numberType="java.lang.Integer" stepSize="1" type="number"/>
-            </Property>
-          </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblHealth">
           <Properties>

@@ -5,8 +5,8 @@
 package com.mycompany.proyectorpg_poo;
 
 import com.mycompany.proyectorpg_poo.interfaces.Combatant;
-import com.mycompany.proyectorpg_poo.interfaces.DamageType;
 import com.mycompany.proyectorpg_poo.patterns.strategy.AttackStrategy;
+import com.mycompany.proyectorpg_poo.systems.EquipmentManager;
 import java.io.Serializable;
 import java.util.List;
 
@@ -21,6 +21,7 @@ public abstract class Character implements Lootable, Combatant, Serializable {
     protected int defense;
     protected int experience;
     protected Inventory inventory;
+    protected EquipmentManager equipment;
 
     // STRATEGY: la forma de atacar se puede cambiar durante el juego
     protected AttackStrategy attackStrategy;
@@ -38,15 +39,10 @@ public abstract class Character implements Lootable, Combatant, Serializable {
 
         // COMPOSICIÓN: el inventario pertenece al personaje
         this.inventory = new Inventory(20, 100.0);
+        this.equipment = new EquipmentManager();
     }
 
-    /**
-     * Ataca a un objetivo usando la estrategia actual del personaje.
-     *
-     * @param target Objetivo del ataque (personaje o enemigo).
-     * @throws InvalidCharacterStateException Si el atacante o el objetivo está muerto,
-     *         o si no puede usar su estrategia (por ejemplo, sin maná).
-     */
+    // ataca usando la estrategia que tenga el personaje
     public void attack(Combatant target) throws InvalidCharacterStateException {
         if (!isAlive()) {
             throw new InvalidCharacterStateException(name + " no puede atacar porque está muerto.");
@@ -63,9 +59,36 @@ public abstract class Character implements Lootable, Combatant, Serializable {
 
     public abstract String getCharacterType();
 
-    // daño extra del arma, por defecto no tiene
+    // daño del arma equipada (solo se usa en el ataque físico)
     public int getWeaponDamage() {
-        return 0;
+        return equipment.getWeaponDamage();
+    }
+
+    // el objeto tiene que estar en el inventario y ahí se queda
+    public void equipItem(Item item) throws ItemNotFoundException, InvalidCharacterStateException {
+        if (item == null || !inventory.getItems().contains(item)) {
+            throw new ItemNotFoundException("El objeto no está en el inventario de " + name + ".");
+        }
+
+        equipment.equip(item);
+        System.out.println(name + " equipó " + item.getName());
+    }
+
+    public void unequipItem(Item item) throws InvalidCharacterStateException {
+        if (!equipment.unequip(item)) {
+            throw new InvalidCharacterStateException("El objeto no está equipado.");
+        }
+        System.out.println(name + " desequipó " + item.getName());
+    }
+
+    public boolean isEquipped(Item item) {
+        return equipment.isEquipped(item);
+    }
+
+    // si el objeto estaba equipado, primero se desequipa
+    public void removeItem(Item item) throws ItemNotFoundException {
+        equipment.unequip(item);
+        inventory.removeItem(item);
     }
 
     // durante este turno recibe la mitad del daño
@@ -118,7 +141,7 @@ public abstract class Character implements Lootable, Combatant, Serializable {
             throw new InvalidCharacterStateException("El personaje '" + name + "' ya está muerto y no puede recibir más daño.");
         }
 
-        int finalDamage = Math.max(0, damage - defense);
+        int finalDamage = Math.max(0, damage - getDefense());
         if (defending) {
             finalDamage = finalDamage / 2;
         }
@@ -127,12 +150,6 @@ public abstract class Character implements Lootable, Combatant, Serializable {
 
         System.out.println(name + " recibió " + finalDamage +
                 " de daño. Vida: " + health + "/" + maxHealth);
-    }
-
-    // los personajes reciben el daño igual sin importar si es físico o mágico
-    @Override
-    public void receiveDamage(int damage, DamageType type) throws InvalidCharacterStateException {
-        receiveDamage(damage);
     }
 
     /**
@@ -161,7 +178,7 @@ public abstract class Character implements Lootable, Combatant, Serializable {
         System.out.println("Nivel: " + level);
         System.out.println("Vida: " + health + "/" + maxHealth);
         System.out.println("Fuerza: " + strength);
-        System.out.println("Defensa: " + defense);
+        System.out.println("Defensa: " + getDefense());
         System.out.println("Experiencia: " + experience);
     }
 
@@ -189,8 +206,13 @@ public abstract class Character implements Lootable, Combatant, Serializable {
         return strength;
     }
 
+    // defensa + la armadura equipada
     public int getDefense() {
-        return defense;
+        return defense + equipment.getArmorDefense();
+    }
+
+    public EquipmentManager getEquipment() {
+        return equipment;
     }
 
     public int getExperience() {

@@ -4,10 +4,9 @@ import com.mycompany.proyectorpg_poo.Character;
 import com.mycompany.proyectorpg_poo.InvalidCharacterStateException;
 import com.mycompany.proyectorpg_poo.MagicCaster;
 import com.mycompany.proyectorpg_poo.interfaces.Combatant;
-import com.mycompany.proyectorpg_poo.interfaces.DamageType;
 
 /**
- * Ataque mágico: gasta maná y hace daño mágico.
+ * Ataque mágico: gasta maná.
  *
  * @author LeoMija
  */
@@ -32,7 +31,7 @@ public class MagicAttackStrategy implements AttackStrategy {
         int damage = attacker.getStrength() + SPELL_DAMAGE;
 
         System.out.println(attacker.getName() + " lanza una bola de fuego a " + target.getName() + ".");
-        target.receiveDamage(damage, DamageType.MAGIC);
+        target.receiveDamage(damage);
     }
 
     @Override

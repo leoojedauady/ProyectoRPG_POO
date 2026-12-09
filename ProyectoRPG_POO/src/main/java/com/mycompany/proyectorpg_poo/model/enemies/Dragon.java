@@ -2,7 +2,6 @@ package com.mycompany.proyectorpg_poo.model.enemies;
 
 import com.mycompany.proyectorpg_poo.InvalidCharacterStateException;
 import com.mycompany.proyectorpg_poo.interfaces.Combatant;
-import com.mycompany.proyectorpg_poo.interfaces.DamageType;
 
 /**
  * Jefe: cada 3 turnos lanza fuego que hace el doble de daño.
@@ -28,10 +27,10 @@ public class Dragon extends Enemy {
 
         if (turnCount % 3 == 0) {
             System.out.println(name + " lanza fuego!");
-            target.receiveDamage(attack * 2, DamageType.MAGIC);
+            target.receiveDamage(attack * 2);
         } else {
             System.out.println(name + " ataca con sus garras.");
-            target.receiveDamage(attack, DamageType.PHYSICAL);
+            target.receiveDamage(attack);
         }
     }
 

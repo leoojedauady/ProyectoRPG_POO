@@ -36,13 +36,10 @@ public class CharacterController {
         factories.put("Priest", new PriestFactory());
     }
 
-    public Character registerCharacter(String name, String type, int level, String healthText)
+    public Character registerCharacter(String name, String type, String healthText)
             throws InvalidCharacterStateException {
         if (name == null || name.isBlank()) {
             throw new InvalidCharacterStateException("El personaje debe tener un nombre.");
-        }
-        if (level < 1 || level > 100) {
-            throw new InvalidCharacterStateException("El nivel debe estar entre 1 y 100.");
         }
 
         int health;
@@ -61,7 +58,7 @@ public class CharacterController {
             throw new InvalidCharacterStateException("Tipo de personaje no válido: " + type);
         }
 
-        Character character = factory.createCharacter(name.trim(), level, health);
+        Character character = factory.createCharacter(name.trim(), health);
         characters.add(character);
         return character;
     }

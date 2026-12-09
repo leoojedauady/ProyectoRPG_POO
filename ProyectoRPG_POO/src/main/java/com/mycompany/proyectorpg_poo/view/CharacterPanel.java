@@ -64,6 +64,16 @@ public class CharacterPanel extends javax.swing.JPanel {
         }
 
         Character character = controller.getCharacter(row);
+
+        String weapon = "ninguna";
+        if (character.getEquipment().getWeapon() != null) {
+            weapon = character.getEquipment().getWeapon().getName();
+        }
+        String armor = "ninguna";
+        if (character.getEquipment().getArmor() != null) {
+            armor = character.getEquipment().getArmor().getName();
+        }
+
         txtDetails.setText("Nombre: " + character.getName()
                 + "\nTipo: " + character.getCharacterType()
                 + "\nNivel: " + character.getLevel()
@@ -71,13 +81,14 @@ public class CharacterPanel extends javax.swing.JPanel {
                 + "\nEstado: " + (character.isAlive() ? "Vivo" : "Muerto")
                 + "\nFuerza: " + character.getStrength()
                 + "\nDefensa: " + character.getDefense()
+                + "\nArma: " + weapon
+                + "\nArmadura: " + armor
                 + "\n" + character.getSpecificInfo());
     }
 
     private void clearForm() {
         txtName.setText("");
         cmbType.setSelectedIndex(0);
-        spnLevel.setValue(1);
         txtHealth.setText("100");
     }
 
@@ -95,8 +106,6 @@ public class CharacterPanel extends javax.swing.JPanel {
         txtName = new javax.swing.JTextField();
         lblType = new javax.swing.JLabel();
         cmbType = new javax.swing.JComboBox<>();
-        lblLevel = new javax.swing.JLabel();
-        spnLevel = new javax.swing.JSpinner();
         lblHealth = new javax.swing.JLabel();
         txtHealth = new javax.swing.JTextField();
         btnRegister = new javax.swing.JButton();
@@ -121,10 +130,6 @@ public class CharacterPanel extends javax.swing.JPanel {
 
         cmbType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Warrior", "Mage", "Archer", "Priest" }));
 
-        lblLevel.setText("Nivel:");
-
-        spnLevel.setModel(new javax.swing.SpinnerNumberModel(1, 1, 100, 1));
-
         lblHealth.setText("Puntos de salud:");
 
         txtHealth.setText("100");
@@ -146,13 +151,11 @@ public class CharacterPanel extends javax.swing.JPanel {
                         .addGroup(pnlRegisterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblName)
                             .addComponent(lblType)
-                            .addComponent(lblLevel)
                             .addComponent(lblHealth))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addGroup(pnlRegisterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(txtName, javax.swing.GroupLayout.DEFAULT_SIZE, 150, Short.MAX_VALUE)
                             .addComponent(cmbType, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(spnLevel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(txtHealth)))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlRegisterLayout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
@@ -172,10 +175,6 @@ public class CharacterPanel extends javax.swing.JPanel {
                 .addGroup(pnlRegisterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblType)
                     .addComponent(cmbType, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(pnlRegisterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblLevel)
-                    .addComponent(spnLevel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnlRegisterLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblHealth)
@@ -312,7 +311,7 @@ public class CharacterPanel extends javax.swing.JPanel {
     private void btnRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegisterActionPerformed
         try {
             Character character = controller.registerCharacter(txtName.getText(), (String) cmbType.getSelectedItem(),
-                    (int) spnLevel.getValue(), txtHealth.getText());
+                    txtHealth.getText());
             mainFrame.addInfo("Personaje registrado: " + character);
             clearForm();
             refreshData();
@@ -359,14 +358,12 @@ public class CharacterPanel extends javax.swing.JPanel {
     private javax.swing.JLabel lblCharacters;
     private javax.swing.JLabel lblCombatHint;
     private javax.swing.JLabel lblHealth;
-    private javax.swing.JLabel lblLevel;
     private javax.swing.JLabel lblName;
     private javax.swing.JLabel lblTarget;
     private javax.swing.JLabel lblType;
     private javax.swing.JPanel pnlCombat;
     private javax.swing.JPanel pnlInfo;
     private javax.swing.JPanel pnlRegister;
-    private javax.swing.JSpinner spnLevel;
     private javax.swing.JTable tblCharacters;
     private javax.swing.JTextArea txtDetails;
     private javax.swing.JTextField txtHealth;

@@ -5,6 +5,7 @@
 package com.mycompany.proyectorpg_poo.view;
 
 import com.mycompany.proyectorpg_poo.Character;
+import com.mycompany.proyectorpg_poo.InvalidCharacterStateException;
 import com.mycompany.proyectorpg_poo.InventoryFullException;
 import com.mycompany.proyectorpg_poo.Item;
 import com.mycompany.proyectorpg_poo.ItemNotFoundException;
@@ -59,7 +60,8 @@ public class InventoryPanel extends javax.swing.JPanel {
                 item.getName(),
                 item.getDescription(),
                 item.getWeight(),
-                item.getValue()
+                item.getValue(),
+                controller.isEquipped(character, item) ? "Sí" : ""
             });
         }
         lblSummary.setText(controller.getSummary(character));
@@ -138,6 +140,8 @@ public class InventoryPanel extends javax.swing.JPanel {
         jScrollPane1 = new javax.swing.JScrollPane();
         tblItems = new javax.swing.JTable();
         btnRemove = new javax.swing.JButton();
+        btnEquip = new javax.swing.JButton();
+        btnUnequip = new javax.swing.JButton();
 
         lblCharacter.setText("Personaje:");
 
@@ -416,11 +420,11 @@ public class InventoryPanel extends javax.swing.JPanel {
 
             },
             new String [] {
-                "ID", "Nombre", "Tipo", "Peso", "Valor"
+                "ID", "Nombre", "Tipo", "Peso", "Valor", "Equipado"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false
+                false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -431,6 +435,12 @@ public class InventoryPanel extends javax.swing.JPanel {
 
         btnRemove.setText("Eliminar objeto seleccionado");
         btnRemove.addActionListener(this::btnRemoveActionPerformed);
+
+        btnEquip.setText("Equipar");
+        btnEquip.addActionListener(this::btnEquipActionPerformed);
+
+        btnUnequip.setText("Desequipar");
+        btnUnequip.addActionListener(this::btnUnequipActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -451,7 +461,12 @@ public class InventoryPanel extends javax.swing.JPanel {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblItems)
                             .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 420, Short.MAX_VALUE)
-                            .addComponent(btnRemove, javax.swing.GroupLayout.Alignment.TRAILING))))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addComponent(btnEquip)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnUnequip)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnRemove)))))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -470,7 +485,10 @@ public class InventoryPanel extends javax.swing.JPanel {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 330, Short.MAX_VALUE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnRemove)))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnEquip)
+                            .addComponent(btnUnequip)
+                            .addComponent(btnRemove))))
                 .addContainerGap())
         );
     }// </editor-fold>//GEN-END:initComponents
@@ -538,13 +556,51 @@ public class InventoryPanel extends javax.swing.JPanel {
         refreshItems();
     }//GEN-LAST:event_btnRemoveActionPerformed
 
+    private void btnEquipActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEquipActionPerformed
+        Character character = (Character) cmbCharacter.getSelectedItem();
+        int row = tblItems.getSelectedRow();
+        if (character == null || row == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona un arma o armadura del inventario.");
+            return;
+        }
+
+        Item item = controller.getItems(character).get(row);
+        try {
+            controller.equipItem(character, item);
+            mainFrame.addInfo(character.getName() + " equipó " + item.getName() + ".");
+        } catch (ItemNotFoundException | InvalidCharacterStateException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "No se puede equipar", JOptionPane.WARNING_MESSAGE);
+        }
+        refreshItems();
+    }//GEN-LAST:event_btnEquipActionPerformed
+
+    private void btnUnequipActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUnequipActionPerformed
+        Character character = (Character) cmbCharacter.getSelectedItem();
+        int row = tblItems.getSelectedRow();
+        if (character == null || row == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona un objeto equipado.");
+            return;
+        }
+
+        Item item = controller.getItems(character).get(row);
+        try {
+            controller.unequipItem(character, item);
+            mainFrame.addInfo(character.getName() + " desequipó " + item.getName() + ".");
+        } catch (InvalidCharacterStateException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "No se puede desequipar", JOptionPane.WARNING_MESSAGE);
+        }
+        refreshItems();
+    }//GEN-LAST:event_btnUnequipActionPerformed
+
     private void cmbCharacterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbCharacterActionPerformed
         refreshItems();
     }//GEN-LAST:event_cmbCharacterActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAdd;
+    private javax.swing.JButton btnEquip;
     private javax.swing.JButton btnRemove;
+    private javax.swing.JButton btnUnequip;
     private javax.swing.JComboBox<Character> cmbCharacter;
     private javax.swing.JComboBox<String> cmbEffectType;
     private javax.swing.JComboBox<String> cmbItemType;

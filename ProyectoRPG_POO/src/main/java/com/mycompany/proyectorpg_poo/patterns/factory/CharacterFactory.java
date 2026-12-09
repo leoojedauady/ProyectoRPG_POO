@@ -11,5 +11,6 @@ import com.mycompany.proyectorpg_poo.Character;
  */
 public abstract class CharacterFactory {
 
-    public abstract Character createCharacter(String name, int level, int maxHealth);
+    // todos los personajes empiezan en nivel 1
+    public abstract Character createCharacter(String name, int maxHealth);
 }

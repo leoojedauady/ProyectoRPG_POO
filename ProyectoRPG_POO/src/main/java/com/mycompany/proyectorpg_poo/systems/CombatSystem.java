@@ -13,10 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Combate por turnos: el personaje del jugador contra uno o más enemigos.
- *
- * En cada turno el jugador ataca, se defiende o usa un objeto, y después
- * atacan todos los enemigos que siguen vivos.
+ * Combate por turnos: el jugador contra uno o más enemigos.
+ * El jugador ataca, se defiende o usa un objeto y luego atacan los enemigos vivos.
  *
  * @author LeoMija
  */
@@ -25,11 +23,12 @@ public class CombatSystem {
     private Character player;
     private List<Enemy> enemies;
     private ExperienceSystem experienceSystem;
+    private LootManager lootManager;
     private boolean finished;
     private boolean playerWon;
 
-    public CombatSystem(Character player, List<Enemy> enemies, ExperienceSystem experienceSystem)
-            throws InvalidCharacterStateException {
+    public CombatSystem(Character player, List<Enemy> enemies, ExperienceSystem experienceSystem,
+            LootManager lootManager) throws InvalidCharacterStateException {
         if (player == null || !player.isAlive()) {
             throw new InvalidCharacterStateException("El personaje no puede empezar un combate.");
         }
@@ -40,14 +39,12 @@ public class CombatSystem {
         this.player = player;
         this.enemies = new ArrayList<>(enemies);
         this.experienceSystem = experienceSystem;
+        this.lootManager = lootManager;
         this.finished = false;
         this.playerWon = false;
     }
 
-    /**
-     * El jugador ataca a un enemigo con su estrategia actual.
-     * Si no puede atacar (por ejemplo, sin maná) no pierde el turno.
-     */
+    // si no puede atacar (por ejemplo sin maná) sale la excepción y no pierde el turno
     public void attack(Enemy target) throws InvalidCharacterStateException {
         checkNotFinished();
         if (target == null || !enemies.contains(target)) {
@@ -114,6 +111,7 @@ public class CombatSystem {
 
         System.out.println(player.getName() + " ganó el combate.");
         experienceSystem.addExperience(player, experience);
+        lootManager.giveEnemyGold(player, enemies);
         restoreResources();
     }
 

@@ -8,6 +8,7 @@ import com.mycompany.proyectorpg_poo.Accessory;
 import com.mycompany.proyectorpg_poo.Armor;
 import com.mycompany.proyectorpg_poo.Character;
 import com.mycompany.proyectorpg_poo.Consumable;
+import com.mycompany.proyectorpg_poo.InvalidCharacterStateException;
 import com.mycompany.proyectorpg_poo.Inventory;
 import com.mycompany.proyectorpg_poo.InventoryFullException;
 import com.mycompany.proyectorpg_poo.Item;
@@ -62,8 +63,22 @@ public class InventoryController {
         addItem(character, new Consumable(getNextItemId(), name, value, effect));
     }
 
+    // si el objeto estaba equipado se desequipa solo
     public void removeItem(Character character, Item item) throws ItemNotFoundException {
-        character.getInventory().removeItem(item);
+        character.removeItem(item);
+    }
+
+    public void equipItem(Character character, Item item)
+            throws ItemNotFoundException, InvalidCharacterStateException {
+        character.equipItem(item);
+    }
+
+    public void unequipItem(Character character, Item item) throws InvalidCharacterStateException {
+        character.unequipItem(item);
+    }
+
+    public boolean isEquipped(Character character, Item item) {
+        return character.isEquipped(item);
     }
 
     public String getSummary(Character character) {

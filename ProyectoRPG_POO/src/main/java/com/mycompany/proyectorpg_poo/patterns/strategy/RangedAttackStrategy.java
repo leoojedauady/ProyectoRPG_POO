@@ -4,7 +4,6 @@ import com.mycompany.proyectorpg_poo.Character;
 import com.mycompany.proyectorpg_poo.InvalidCharacterStateException;
 import com.mycompany.proyectorpg_poo.RangedAttacker;
 import com.mycompany.proyectorpg_poo.interfaces.Combatant;
-import com.mycompany.proyectorpg_poo.interfaces.DamageType;
 
 /**
  * Ataque a distancia: gasta una flecha.
@@ -31,7 +30,7 @@ public class RangedAttackStrategy implements AttackStrategy {
         int damage = attacker.getStrength() + ARROW_DAMAGE;
 
         System.out.println(attacker.getName() + " dispara una flecha a " + target.getName() + ".");
-        target.receiveDamage(damage, DamageType.PHYSICAL);
+        target.receiveDamage(damage);
     }
 
     @Override

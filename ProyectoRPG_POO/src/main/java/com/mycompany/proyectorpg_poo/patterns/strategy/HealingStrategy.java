@@ -13,7 +13,7 @@ import com.mycompany.proyectorpg_poo.interfaces.Combatant;
 public class HealingStrategy implements AttackStrategy {
     private static final long serialVersionUID = 1L;
 
-    // el objetivo no se usa porque el personaje se cura a sí mismo
+    // el objetivo no se usa porque se cura a sí mismo
     @Override
     public void execute(Character attacker, Combatant target) throws InvalidCharacterStateException {
         if (!(attacker instanceof Healable)) {

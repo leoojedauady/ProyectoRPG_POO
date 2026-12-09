@@ -6,7 +6,6 @@ package com.mycompany.proyectorpg_poo;
 
 import com.mycompany.proyectorpg_poo.patterns.strategy.AttackStrategy;
 import com.mycompany.proyectorpg_poo.patterns.strategy.HealingStrategy;
-import com.mycompany.proyectorpg_poo.patterns.strategy.HolyAttackStrategy;
 import com.mycompany.proyectorpg_poo.patterns.strategy.PhysicalAttackStrategy;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,14 +19,13 @@ public class Priest extends Character implements Healable {
 
     public Priest(String name, int level, int maxHealth) {
         super(name, level, maxHealth, 8, 8);
-        this.attackStrategy = new HolyAttackStrategy();
+        this.attackStrategy = new PhysicalAttackStrategy();
     }
 
     @Override
     public List<AttackStrategy> getAvailableStrategies() {
         List<AttackStrategy> strategies = new ArrayList<>();
         strategies.add(new HealingStrategy());
-        strategies.add(new HolyAttackStrategy());
         strategies.add(new PhysicalAttackStrategy());
         return strategies;
     }

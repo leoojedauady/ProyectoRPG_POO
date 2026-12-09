@@ -11,7 +11,7 @@ import com.mycompany.proyectorpg_poo.Mage;
 public class MageFactory extends CharacterFactory {
 
     @Override
-    public Character createCharacter(String name, int level, int maxHealth) {
-        return new Mage(name, level, maxHealth);
+    public Character createCharacter(String name, int maxHealth) {
+        return new Mage(name, 1, maxHealth);
     }
 }
