@@ -8,7 +8,6 @@ import com.mycompany.proyectorpg_poo.Item;
 import com.mycompany.proyectorpg_poo.Quest;
 import com.mycompany.proyectorpg_poo.QuestObjective;
 import com.mycompany.proyectorpg_poo.model.quests.ObjectiveType;
-import com.mycompany.proyectorpg_poo.model.world.Encounter;
 import com.mycompany.proyectorpg_poo.model.world.GameWorld;
 import com.mycompany.proyectorpg_poo.model.world.Location;
 import com.mycompany.proyectorpg_poo.patterns.observer.GameEvent;
@@ -16,7 +15,6 @@ import com.mycompany.proyectorpg_poo.patterns.observer.GameEventManager;
 import com.mycompany.proyectorpg_poo.systems.CombatSystem;
 import com.mycompany.proyectorpg_poo.systems.ExperienceSystem;
 import com.mycompany.proyectorpg_poo.systems.LootManager;
-import java.util.Random;
 
 /**
  * Controla la partida: el jugador, el lugar actual y la exploración.
@@ -26,28 +24,26 @@ import java.util.Random;
 public class GameController {
 
     private GameState gameState;
-    private GameWorld world = new GameWorld();
     private GameEventManager eventManager;
     private ExperienceSystem experienceSystem;
+    private InventoryController inventoryController;
+    private GameWorld world = new GameWorld();
     private LootManager lootManager = new LootManager();
-    private Random random = new Random();
 
     private Character player;
     private Location currentLocation;
     private CombatSystem combat;
 
-    public GameController(GameState gameState, GameEventManager eventManager, ExperienceSystem experienceSystem) {
+    public GameController(GameState gameState, GameEventManager eventManager,
+            ExperienceSystem experienceSystem, InventoryController inventoryController) {
         this.gameState = gameState;
         this.eventManager = eventManager;
         this.experienceSystem = experienceSystem;
+        this.inventoryController = inventoryController;
     }
 
-    // las 3 misiones fijas del juego (solo si no hay misiones todavía)
+    // las 3 misiones fijas, se crean al empezar una partida nueva
     public void createDefaultQuests() {
-        if (gameState.getQuests().size() > 0) {
-            return;
-        }
-
         Quest forest = new Quest(1, "Limpiar el bosque", "Derrota 3 goblins.", Difficulty.EASY, 50, 30);
         forest.addObjective(new QuestObjective("Derrotar goblins", ObjectiveType.DEFEAT_ENEMY, "Goblin", 3));
 
@@ -64,10 +60,7 @@ public class GameController {
         gameState.getQuests().add(dragon);
     }
 
-    public void travelTo(Location location) throws InvalidCharacterStateException {
-        if (player == null) {
-            throw new InvalidCharacterStateException("Primero elige un personaje.");
-        }
+    public void travelTo(Location location) {
         currentLocation = location;
         eventManager.notify(new GameEvent(GameEvent.Type.LOCATION_REACHED, location.getName(),
                 player.getName() + " llegó a " + location.getName() + "."));
@@ -75,37 +68,21 @@ public class GameController {
 
     // explorar siempre es un combate
     public CombatSystem explore() throws InvalidCharacterStateException {
-        if (player == null || currentLocation == null) {
-            throw new InvalidCharacterStateException("Elige un personaje y un lugar primero.");
-        }
-        Encounter encounter = currentLocation.createEncounter(random);
-        combat = new CombatSystem(player, encounter.getEnemies(), experienceSystem, lootManager, eventManager);
+        combat = new CombatSystem(player, currentLocation.createEncounter().getEnemies(),
+                experienceSystem, lootManager, eventManager);
         return combat;
     }
 
-    // si se ganó el combate se encuentra un objeto del lugar (null si se perdió o no cupo)
+    // si se ganó el combate se encuentra el objeto del lugar (null si se perdió o no cupo)
     public Item collectReward() {
-        if (combat == null || !combat.isFinished() || !combat.isPlayerWinner()) {
+        if (!combat.isPlayerWinner()) {
             return null;
         }
-        Item item = currentLocation.findItem(getNextItemId(), random);
-        combat = null;
+        Item item = currentLocation.findItem(inventoryController.getNextItemId());
         if (lootManager.giveItem(player, item)) {
             return item;
         }
         return null;
-    }
-
-    private int getNextItemId() {
-        int max = 0;
-        for (Character character : gameState.getCharacters().getAll()) {
-            for (Item item : character.getInventory().getItems()) {
-                if (item.getId() > max) {
-                    max = item.getId();
-                }
-            }
-        }
-        return max + 1;
     }
 
     public GameWorld getWorld() {

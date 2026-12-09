@@ -94,7 +94,7 @@ public class InventoryController {
 
     // se busca el id más alto entre todos los inventarios para que no se repitan
     // después de cargar una partida
-    private int getNextItemId() {
+    public int getNextItemId() {
         int max = 0;
         for (Character character : characters.getAll()) {
             for (Item item : character.getInventory().getItems()) {
