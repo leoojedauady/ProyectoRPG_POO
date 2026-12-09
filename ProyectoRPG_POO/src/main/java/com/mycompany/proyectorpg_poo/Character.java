@@ -6,7 +6,9 @@ package com.mycompany.proyectorpg_poo;
 
 import com.mycompany.proyectorpg_poo.interfaces.Combatant;
 import com.mycompany.proyectorpg_poo.interfaces.DamageType;
+import com.mycompany.proyectorpg_poo.patterns.strategy.AttackStrategy;
 import java.io.Serializable;
+import java.util.List;
 
 public abstract class Character implements Lootable, Combatant, Serializable {
     private static final long serialVersionUID = 1L;
@@ -19,6 +21,10 @@ public abstract class Character implements Lootable, Combatant, Serializable {
     protected int defense;
     protected int experience;
     protected Inventory inventory;
+
+    // STRATEGY: la forma de atacar se puede cambiar durante el juego
+    protected AttackStrategy attackStrategy;
+    protected boolean defending;
 
     public Character(String name, int level, int maxHealth,
                      int strength, int defense) {
@@ -35,16 +41,52 @@ public abstract class Character implements Lootable, Combatant, Serializable {
     }
 
     /**
-     * Realiza un ataque a otro personaje.
-     * 
-     * @param target Personaje objetivo.
-     * @throws InvalidCharacterStateException Si el atacante o el objetivo está muerto.
+     * Ataca a un objetivo usando la estrategia actual del personaje.
+     *
+     * @param target Objetivo del ataque (personaje o enemigo).
+     * @throws InvalidCharacterStateException Si el atacante o el objetivo está muerto,
+     *         o si no puede usar su estrategia (por ejemplo, sin maná).
      */
-    public abstract void attack(Character target) throws InvalidCharacterStateException;
+    public void attack(Combatant target) throws InvalidCharacterStateException {
+        if (!isAlive()) {
+            throw new InvalidCharacterStateException(name + " no puede atacar porque está muerto.");
+        }
+        if (target == null || !target.isAlive()) {
+            throw new InvalidCharacterStateException("No se puede atacar a un objetivo derrotado.");
+        }
 
-    public abstract void defend(int damage) throws InvalidCharacterStateException;
+        attackStrategy.execute(this, target);
+    }
+
+    // las estrategias que puede elegir cada tipo de personaje
+    public abstract List<AttackStrategy> getAvailableStrategies();
 
     public abstract String getCharacterType();
+
+    // daño extra del arma, por defecto no tiene
+    public int getWeaponDamage() {
+        return 0;
+    }
+
+    // durante este turno recibe la mitad del daño
+    public void defend() {
+        defending = true;
+        System.out.println(name + " se defiende.");
+    }
+
+    public void stopDefending() {
+        defending = false;
+    }
+
+    public boolean isDefending() {
+        return defending;
+    }
+
+    // después de perder un combate vuelve con la mitad de su vida
+    public void revive() {
+        health = maxHealth / 2;
+        System.out.println(name + " se recupera con " + health + " de vida.");
+    }
 
     // cada clase lo sobreescribe con lo suyo (mana, flechas, etc)
     public String getSpecificInfo() {
@@ -77,6 +119,9 @@ public abstract class Character implements Lootable, Combatant, Serializable {
         }
 
         int finalDamage = Math.max(0, damage - defense);
+        if (defending) {
+            finalDamage = finalDamage / 2;
+        }
         health -= finalDamage;
         health = Math.max(health, 0);
 
@@ -146,6 +191,22 @@ public abstract class Character implements Lootable, Combatant, Serializable {
 
     public int getDefense() {
         return defense;
+    }
+
+    public int getExperience() {
+        return experience;
+    }
+
+    public void setExperience(int experience) {
+        this.experience = experience;
+    }
+
+    public AttackStrategy getAttackStrategy() {
+        return attackStrategy;
+    }
+
+    public void setAttackStrategy(AttackStrategy attackStrategy) {
+        this.attackStrategy = attackStrategy;
     }
 
     @Override

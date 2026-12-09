@@ -4,6 +4,12 @@
  */
 package com.mycompany.proyectorpg_poo;
 
+import com.mycompany.proyectorpg_poo.patterns.strategy.AttackStrategy;
+import com.mycompany.proyectorpg_poo.patterns.strategy.MagicAttackStrategy;
+import com.mycompany.proyectorpg_poo.patterns.strategy.PhysicalAttackStrategy;
+import java.util.ArrayList;
+import java.util.List;
+
 public class Mage extends Character implements MagicCaster {
     private static final long serialVersionUID = 1L;
 
@@ -18,39 +24,15 @@ public class Mage extends Character implements MagicCaster {
         super(name, level, maxHealth, 10, 5);
         this.maxMana = 120;
         this.mana = maxMana;
+        this.attackStrategy = new MagicAttackStrategy();
     }
 
     @Override
-    public void attack(Character target) throws InvalidCharacterStateException {
-        if (!isAlive()) {
-            throw new InvalidCharacterStateException("El mago " + name + " no puede atacar porque está muerto.");
-        }
-        if (target != null && !target.isAlive()) {
-            throw new InvalidCharacterStateException("No se puede atacar a " + target.getName() + " porque ya está muerto.");
-        }
-
-        if (hasMana()) {
-            castSpell(target);
-        } else {
-            System.out.println(name + " no tiene suficiente maná.");
-        }
-    }
-
-    @Override
-    public void castSpell(Character target) throws InvalidCharacterStateException {
-        if (!isAlive()) {
-            throw new InvalidCharacterStateException("El mago " + name + " no puede lanzar hechizos porque está muerto.");
-        }
-
-        if (mana >= 20) {
-            int damage = strength + 30;
-            mana -= 20;
-
-            System.out.println(name + " lanza una bola de fuego.");
-            if (target != null) {
-                target.receiveDamage(damage);
-            }
-        }
+    public List<AttackStrategy> getAvailableStrategies() {
+        List<AttackStrategy> strategies = new ArrayList<>();
+        strategies.add(new MagicAttackStrategy());
+        strategies.add(new PhysicalAttackStrategy());
+        return strategies;
     }
 
     @Override
@@ -58,14 +40,23 @@ public class Mage extends Character implements MagicCaster {
         return mana >= 20;
     }
 
-    public void restoreMana() {
-        mana = maxMana;
-        System.out.println(name + " restauró su maná.");
+    @Override
+    public void spendMana(int amount) {
+        mana -= amount;
+        mana = Math.max(mana, 0);
     }
 
     @Override
-    public void defend(int damage) throws InvalidCharacterStateException {
-        receiveDamage(damage);
+    public void addMana(int amount) {
+        mana += amount;
+        mana = Math.min(mana, maxMana);
+        System.out.println(name + " recuperó " + amount + " de maná. Maná: " + mana + "/" + maxMana);
+    }
+
+    @Override
+    public void restoreMana() {
+        mana = maxMana;
+        System.out.println(name + " restauró su maná.");
     }
 
     public int getMana() {

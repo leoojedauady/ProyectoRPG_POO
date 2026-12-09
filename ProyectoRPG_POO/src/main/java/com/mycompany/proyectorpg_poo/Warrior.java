@@ -4,6 +4,11 @@
  */
 package com.mycompany.proyectorpg_poo;
 
+import com.mycompany.proyectorpg_poo.patterns.strategy.AttackStrategy;
+import com.mycompany.proyectorpg_poo.patterns.strategy.PhysicalAttackStrategy;
+import java.util.ArrayList;
+import java.util.List;
+
 public class Warrior extends Character {
     private static final long serialVersionUID = 1L;
 
@@ -15,6 +20,7 @@ public class Warrior extends Character {
 
     public Warrior(String name, int level, int maxHealth) {
         super(name, level, maxHealth, 20, 12);
+        this.attackStrategy = new PhysicalAttackStrategy();
     }
 
     public void equipWeapon(Weapon weapon) {
@@ -23,29 +29,18 @@ public class Warrior extends Character {
     }
 
     @Override
-    public void attack(Character target) throws InvalidCharacterStateException {
-        if (!isAlive()) {
-            throw new InvalidCharacterStateException("El guerrero " + name + " no puede atacar porque está muerto.");
-        }
-        if (target != null && !target.isAlive()) {
-            throw new InvalidCharacterStateException("No se puede atacar a " + target.getName() + " porque ya está muerto.");
-        }
-
-        int damage = strength;
-
-        if (weapon != null) {
-            damage += weapon.calculateDamage();
-        }
-
-        System.out.println(name + " ataca con fuerza.");
-        if (target != null) {
-            target.receiveDamage(damage);
-        }
+    public List<AttackStrategy> getAvailableStrategies() {
+        List<AttackStrategy> strategies = new ArrayList<>();
+        strategies.add(new PhysicalAttackStrategy());
+        return strategies;
     }
 
     @Override
-    public void defend(int damage) throws InvalidCharacterStateException {
-        receiveDamage(damage);
+    public int getWeaponDamage() {
+        if (weapon != null) {
+            return weapon.calculateDamage();
+        }
+        return 0;
     }
 
     public Weapon getWeapon() {

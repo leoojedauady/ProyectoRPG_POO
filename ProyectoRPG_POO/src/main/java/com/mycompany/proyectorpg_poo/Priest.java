@@ -4,6 +4,13 @@
  */
 package com.mycompany.proyectorpg_poo;
 
+import com.mycompany.proyectorpg_poo.patterns.strategy.AttackStrategy;
+import com.mycompany.proyectorpg_poo.patterns.strategy.HealingStrategy;
+import com.mycompany.proyectorpg_poo.patterns.strategy.HolyAttackStrategy;
+import com.mycompany.proyectorpg_poo.patterns.strategy.PhysicalAttackStrategy;
+import java.util.ArrayList;
+import java.util.List;
+
 public class Priest extends Character implements Healable {
     private static final long serialVersionUID = 1L;
 
@@ -13,31 +20,21 @@ public class Priest extends Character implements Healable {
 
     public Priest(String name, int level, int maxHealth) {
         super(name, level, maxHealth, 8, 8);
+        this.attackStrategy = new HolyAttackStrategy();
+    }
+
+    @Override
+    public List<AttackStrategy> getAvailableStrategies() {
+        List<AttackStrategy> strategies = new ArrayList<>();
+        strategies.add(new HealingStrategy());
+        strategies.add(new HolyAttackStrategy());
+        strategies.add(new PhysicalAttackStrategy());
+        return strategies;
     }
 
     @Override
     public String getCharacterType() {
         return "Priest";
-    }
-
-    @Override
-    public void attack(Character target) throws InvalidCharacterStateException {
-        if (!isAlive()) {
-            throw new InvalidCharacterStateException("El sacerdote " + name + " no puede atacar porque está muerto.");
-        }
-        if (target != null && !target.isAlive()) {
-            throw new InvalidCharacterStateException("No se puede atacar a " + target.getName() + " porque ya está muerto.");
-        }
-
-        System.out.println(name + " realiza un ataque sagrado.");
-        if (target != null) {
-            target.receiveDamage(strength + 8);
-        }
-    }
-
-    @Override
-    public void defend(int damage) throws InvalidCharacterStateException {
-        receiveDamage(damage);
     }
 
     @Override
@@ -53,7 +50,6 @@ public class Priest extends Character implements Healable {
         }
 
         int healing = 30;
-
         System.out.println(name + " cura a " + target.getName());
         target.healHealth(healing);
     }

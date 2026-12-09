@@ -4,14 +4,15 @@
  */
 package com.mycompany.proyectorpg_poo;
 
+/**
+ * Personajes que usan flechas. El ataque a distancia está en RangedAttackStrategy.
+ */
 public interface RangedAttacker {
-    
-    void rangedAttack(Character target) throws InvalidCharacterStateException;
+
     boolean hasAmmunition();
-    /*
-    Métodos posibles:
-• rangedAttack(Character target)
-• hasAmmunition()
-    
-    */
+
+    void useArrow();
+
+    // al terminar un combate
+    void reload();
 }

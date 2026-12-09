@@ -26,6 +26,14 @@ public class Potion extends Item {
 
         if (effectType.equalsIgnoreCase("health")) {
             character.healHealth(effectValue);
+        } else if (effectType.equalsIgnoreCase("mana")) {
+            if (!character.isAlive()) {
+                throw new InvalidCharacterStateException("No se puede usar la poción porque " + character.getName() + " está muerto.");
+            }
+            if (!(character instanceof MagicCaster)) {
+                throw new InvalidCharacterStateException(character.getName() + " no usa maná.");
+            }
+            ((MagicCaster) character).addMana(effectValue);
         } else {
             if (!character.isAlive()) {
                 throw new InvalidCharacterStateException("No se puede aplicar el efecto de la poción porque " + character.getName() + " está muerto.");

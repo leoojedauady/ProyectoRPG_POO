@@ -4,6 +4,12 @@
  */
 package com.mycompany.proyectorpg_poo;
 
+import com.mycompany.proyectorpg_poo.patterns.strategy.AttackStrategy;
+import com.mycompany.proyectorpg_poo.patterns.strategy.PhysicalAttackStrategy;
+import com.mycompany.proyectorpg_poo.patterns.strategy.RangedAttackStrategy;
+import java.util.ArrayList;
+import java.util.List;
+
 /*
 - Utiliza arco y flechas.
 - Puede realizar ataques a distancia.
@@ -23,35 +29,15 @@ public class Archer extends Character implements RangedAttacker {
         super(name, level, maxHealth, 17, 7);
         this.arrows = 10;
         this.range = 30;
+        this.attackStrategy = new RangedAttackStrategy();
     }
 
     @Override
-    public void attack(Character target) throws InvalidCharacterStateException {
-        rangedAttack(target);
-    }
-
-    @Override
-    public void rangedAttack(Character target) throws InvalidCharacterStateException {
-        if (!isAlive()) {
-            throw new InvalidCharacterStateException("El arquero " + name + " no puede atacar porque está muerto.");
-        }
-        if (target != null && !target.isAlive()) {
-            throw new InvalidCharacterStateException("No se puede atacar a " + target.getName() + " porque ya está muerto.");
-        }
-
-        if (!hasAmmunition()) {
-            System.out.println(name + " no tiene flechas.");
-            return;
-        }
-
-        arrows--;
-
-        System.out.println(name + " dispara una flecha desde " +
-                range + " metros.");
-
-        if (target != null) {
-            target.receiveDamage(strength + 10);
-        }
+    public List<AttackStrategy> getAvailableStrategies() {
+        List<AttackStrategy> strategies = new ArrayList<>();
+        strategies.add(new RangedAttackStrategy());
+        strategies.add(new PhysicalAttackStrategy());
+        return strategies;
     }
 
     @Override
@@ -59,14 +45,17 @@ public class Archer extends Character implements RangedAttacker {
         return arrows > 0;
     }
 
-    public void reload() {
-        arrows = 10;
-        System.out.println(name + " recargó sus flechas.");
+    @Override
+    public void useArrow() {
+        if (arrows > 0) {
+            arrows--;
+        }
     }
 
     @Override
-    public void defend(int damage) throws InvalidCharacterStateException {
-        receiveDamage(damage);
+    public void reload() {
+        arrows = 10;
+        System.out.println(name + " recargó sus flechas.");
     }
 
     public int getArrows() {

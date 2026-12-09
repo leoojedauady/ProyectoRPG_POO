@@ -4,15 +4,19 @@
  */
 package com.mycompany.proyectorpg_poo;
 
+/**
+ * Personajes que usan maná. El ataque mágico está en MagicAttackStrategy.
+ */
 public interface MagicCaster {
-    
-    /**
-     * Lanza un hechizo sobre un objetivo.
-     * 
-     * @param target Personaje objetivo del hechizo.
-     * @throws InvalidCharacterStateException Si el lanzador o el objetivo están muertos.
-     */
-    void castSpell(Character target) throws InvalidCharacterStateException;
 
+    // si tiene maná suficiente para un hechizo
     boolean hasMana();
+
+    void spendMana(int amount);
+
+    // poción de maná
+    void addMana(int amount);
+
+    // al terminar un combate
+    void restoreMana();
 }
