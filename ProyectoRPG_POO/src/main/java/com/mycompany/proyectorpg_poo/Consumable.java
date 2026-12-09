@@ -5,6 +5,7 @@ package com.mycompany.proyectorpg_poo;
  * @author LeoMija
  */
 public class Consumable extends Item {
+    private static final long serialVersionUID = 1L;
 
     private String effect;
 

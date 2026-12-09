@@ -5,6 +5,7 @@
 package com.mycompany.proyectorpg_poo;
 
 public class Priest extends Character implements Healable {
+    private static final long serialVersionUID = 1L;
 
     public Priest(String name) {
         this(name, 1, 100);

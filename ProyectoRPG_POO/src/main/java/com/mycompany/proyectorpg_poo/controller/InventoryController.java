@@ -24,7 +24,6 @@ import java.util.List;
 public class InventoryController {
 
     private final Repository<Character> characters;
-    private int nextItemId = 1;
 
     public InventoryController(Repository<Character> characters) {
         this.characters = characters;
@@ -40,27 +39,27 @@ public class InventoryController {
 
     public void addWeapon(Character character, String name, double weight, int value,
             int damage, String weaponType) throws InventoryFullException {
-        addItem(character, new Weapon(nextItemId, name, weight, value, damage, weaponType));
+        addItem(character, new Weapon(getNextItemId(), name, weight, value, damage, weaponType));
     }
 
     public void addArmor(Character character, String name, double weight, int value,
             int defense, String armorType) throws InventoryFullException {
-        addItem(character, new Armor(nextItemId, name, weight, value, defense, armorType));
+        addItem(character, new Armor(getNextItemId(), name, weight, value, defense, armorType));
     }
 
     public void addPotion(Character character, String name, int value,
             String effectType, int effectValue) throws InventoryFullException {
-        addItem(character, new Potion(nextItemId, name, value, effectType, effectValue));
+        addItem(character, new Potion(getNextItemId(), name, value, effectType, effectValue));
     }
 
     public void addAccessory(Character character, String name, int value, int bonusHealth,
             int bonusMana, int bonusStrength, int bonusDefense) throws InventoryFullException {
-        addItem(character, new Accessory(nextItemId, name, value, bonusHealth, bonusMana, bonusStrength, bonusDefense));
+        addItem(character, new Accessory(getNextItemId(), name, value, bonusHealth, bonusMana, bonusStrength, bonusDefense));
     }
 
     public void addConsumable(Character character, String name, int value, String effect)
             throws InventoryFullException {
-        addItem(character, new Consumable(nextItemId, name, value, effect));
+        addItem(character, new Consumable(getNextItemId(), name, value, effect));
     }
 
     public void removeItem(Character character, Item item) throws ItemNotFoundException {
@@ -76,6 +75,19 @@ public class InventoryController {
 
     private void addItem(Character character, Item item) throws InventoryFullException {
         character.receiveItem(item);
-        nextItemId++;
+    }
+
+    // se busca el id más alto entre todos los inventarios para que no se repitan
+    // después de cargar una partida
+    private int getNextItemId() {
+        int max = 0;
+        for (Character character : characters.getAll()) {
+            for (Item item : character.getInventory().getItems()) {
+                if (item.getId() > max) {
+                    max = item.getId();
+                }
+            }
+        }
+        return max + 1;
     }
 }

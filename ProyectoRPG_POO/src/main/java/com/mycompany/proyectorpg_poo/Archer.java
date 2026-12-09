@@ -10,6 +10,7 @@ package com.mycompany.proyectorpg_poo;
 - Puede disponer de una cantidad limitada de flechas.
 */
 public class Archer extends Character implements RangedAttacker {
+    private static final long serialVersionUID = 1L;
 
     private int arrows;
     private int range;

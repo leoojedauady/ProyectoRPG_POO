@@ -4,7 +4,11 @@
  */
 package com.mycompany.proyectorpg_poo;
 
-public abstract class Character implements Lootable {
+import java.io.Serializable;
+
+public abstract class Character implements Lootable, Serializable {
+    private static final long serialVersionUID = 1L;
+
     protected String name;
     protected int level;
     protected int health;

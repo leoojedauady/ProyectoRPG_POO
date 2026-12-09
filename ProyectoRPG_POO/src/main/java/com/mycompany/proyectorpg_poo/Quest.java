@@ -8,10 +8,12 @@ package com.mycompany.proyectorpg_poo;
  *
  * @author LeoMija
  */
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Quest {
+public class Quest implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private int id;
     private String name;

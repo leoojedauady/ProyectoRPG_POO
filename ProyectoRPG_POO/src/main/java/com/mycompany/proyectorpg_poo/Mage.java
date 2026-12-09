@@ -5,6 +5,7 @@
 package com.mycompany.proyectorpg_poo;
 
 public class Mage extends Character implements MagicCaster {
+    private static final long serialVersionUID = 1L;
 
     private int mana;
     private int maxMana;

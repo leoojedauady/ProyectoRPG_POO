@@ -5,6 +5,7 @@ package com.mycompany.proyectorpg_poo;
  * @author LeoMija
  */
 public class Accessory extends Item {
+    private static final long serialVersionUID = 1L;
 
     private int bonusHealth;
     private int bonusMana;
