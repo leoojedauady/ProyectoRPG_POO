@@ -4,14 +4,17 @@
  */
 package com.mycompany.proyectorpg_poo.controller;
 
-import com.mycompany.proyectorpg_poo.Archer;
 import com.mycompany.proyectorpg_poo.Character;
 import com.mycompany.proyectorpg_poo.InvalidCharacterStateException;
-import com.mycompany.proyectorpg_poo.Mage;
-import com.mycompany.proyectorpg_poo.Priest;
 import com.mycompany.proyectorpg_poo.Repository;
-import com.mycompany.proyectorpg_poo.Warrior;
+import com.mycompany.proyectorpg_poo.patterns.factory.ArcherFactory;
+import com.mycompany.proyectorpg_poo.patterns.factory.CharacterFactory;
+import com.mycompany.proyectorpg_poo.patterns.factory.MageFactory;
+import com.mycompany.proyectorpg_poo.patterns.factory.PriestFactory;
+import com.mycompany.proyectorpg_poo.patterns.factory.WarriorFactory;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -21,8 +24,16 @@ public class CharacterController {
 
     private final Repository<Character> characters;
 
+    // cada tipo de personaje tiene su fábrica
+    private final Map<String, CharacterFactory> factories = new HashMap<>();
+
     public CharacterController(Repository<Character> characters) {
         this.characters = characters;
+
+        factories.put("Warrior", new WarriorFactory());
+        factories.put("Mage", new MageFactory());
+        factories.put("Archer", new ArcherFactory());
+        factories.put("Priest", new PriestFactory());
     }
 
     public Character registerCharacter(String name, String type, int level, String healthText)
@@ -44,25 +55,13 @@ public class CharacterController {
             throw new InvalidCharacterStateException("Los puntos de salud deben ser mayores a 0.");
         }
 
-        // se crea el objeto de la clase concreta, no uno generico
-        Character character;
-        switch (type) {
-            case "Warrior":
-                character = new Warrior(name.trim(), level, health);
-                break;
-            case "Mage":
-                character = new Mage(name.trim(), level, health);
-                break;
-            case "Archer":
-                character = new Archer(name.trim(), level, health);
-                break;
-            case "Priest":
-                character = new Priest(name.trim(), level, health);
-                break;
-            default:
-                throw new InvalidCharacterStateException("Tipo de personaje no válido: " + type);
+        // la fábrica crea el personaje concreto, aquí no se hace new Warrior(), new Mage(), etc.
+        CharacterFactory factory = factories.get(type);
+        if (factory == null) {
+            throw new InvalidCharacterStateException("Tipo de personaje no válido: " + type);
         }
 
+        Character character = factory.createCharacter(name.trim(), level, health);
         characters.add(character);
         return character;
     }

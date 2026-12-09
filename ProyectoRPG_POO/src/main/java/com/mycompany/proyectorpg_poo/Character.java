@@ -4,9 +4,11 @@
  */
 package com.mycompany.proyectorpg_poo;
 
+import com.mycompany.proyectorpg_poo.interfaces.Combatant;
+import com.mycompany.proyectorpg_poo.interfaces.DamageType;
 import java.io.Serializable;
 
-public abstract class Character implements Lootable, Serializable {
+public abstract class Character implements Lootable, Combatant, Serializable {
     private static final long serialVersionUID = 1L;
 
     protected String name;
@@ -80,6 +82,12 @@ public abstract class Character implements Lootable, Serializable {
 
         System.out.println(name + " recibió " + finalDamage +
                 " de daño. Vida: " + health + "/" + maxHealth);
+    }
+
+    // los personajes reciben el daño igual sin importar si es físico o mágico
+    @Override
+    public void receiveDamage(int damage, DamageType type) throws InvalidCharacterStateException {
+        receiveDamage(damage);
     }
 
     /**
