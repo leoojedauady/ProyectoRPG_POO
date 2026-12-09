@@ -12,6 +12,8 @@ public class GameState implements Serializable {
 
     private Repository<Character> characters;
     private Repository<Quest> quests;
+    private Character player;          // el personaje con el que se juega
+    private String currentLocation;    // nombre del lugar actual
 
     public GameState() {
         this.characters = new Repository<>();
@@ -24,5 +26,21 @@ public class GameState implements Serializable {
 
     public Repository<Quest> getQuests() {
         return quests;
+    }
+
+    public Character getPlayer() {
+        return player;
+    }
+
+    public void setPlayer(Character player) {
+        this.player = player;
+    }
+
+    public String getCurrentLocation() {
+        return currentLocation;
+    }
+
+    public void setCurrentLocation(String currentLocation) {
+        this.currentLocation = currentLocation;
     }
 }

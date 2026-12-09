@@ -9,6 +9,7 @@ import com.mycompany.proyectorpg_poo.GamePersistence;
 import com.mycompany.proyectorpg_poo.GameState;
 import com.mycompany.proyectorpg_poo.Quest;
 import com.mycompany.proyectorpg_poo.controller.CharacterController;
+import com.mycompany.proyectorpg_poo.controller.GameController;
 import com.mycompany.proyectorpg_poo.controller.InventoryController;
 import com.mycompany.proyectorpg_poo.controller.QuestController;
 import com.mycompany.proyectorpg_poo.patterns.observer.GameEventManager;
@@ -31,45 +32,102 @@ import javax.swing.JOptionPane;
  */
 public class MainFrame extends javax.swing.JFrame {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
-
     private CharacterPanel characterPanel;
     private InventoryPanel inventoryPanel;
     private QuestPanel questPanel;
+    private AdventurePanel adventurePanel;
 
     private GameState gameState;
     private GamePersistence persistence;
     private String currentFile; // archivo de la partida actual (null si no se ha guardado)
     private boolean modified;
+    private String saveFolder;  // carpeta que se eligió en Configuración (null = la de siempre)
 
     private GameEventManager eventManager;
     private ExperienceSystem experienceSystem;
     private QuestManager questManager;
+    private GameController gameController;
 
     /**
      * Creates new form MainFrame
      */
-    public MainFrame() {
+    public MainFrame(String saveFolder) {
         initComponents();
+        this.saveFolder = saveFolder;
 
-        // los tres paneles comparten los mismos repositorios (los del GameState)
+        // los paneles comparten los mismos repositorios (los del GameState)
         gameState = new GameState();
         persistence = new GamePersistence();
 
-        // OBSERVER: los dos observadores se enteran de los eventos del juego
+        // OBSERVER: los observadores se enteran de los eventos del juego
         eventManager = new GameEventManager();
         experienceSystem = new ExperienceSystem(eventManager);
         questManager = new QuestManager(gameState.getQuests(), experienceSystem, eventManager);
         eventManager.subscribe(new GameLogObserver());
         eventManager.subscribe(new QuestProgressObserver(questManager));
 
+        InventoryController inventoryController = new InventoryController(gameState.getCharacters());
+        gameController = new GameController(gameState, eventManager, experienceSystem, inventoryController);
+
         characterPanel = new CharacterPanel(new CharacterController(gameState.getCharacters()), this);
-        inventoryPanel = new InventoryPanel(new InventoryController(gameState.getCharacters()), this);
-        questPanel = new QuestPanel(new QuestController(gameState.getQuests(), gameState.getCharacters(), questManager), this);
+        inventoryPanel = new InventoryPanel(inventoryController, this);
+        questPanel = new QuestPanel(new QuestController(gameState.getQuests(), gameState.getCharacters()), this);
+        adventurePanel = new AdventurePanel(gameController, this);
+        eventManager.subscribe(adventurePanel);
 
         tabbedPane.addTab("Personajes", characterPanel);
         tabbedPane.addTab("Inventario", inventoryPanel);
         tabbedPane.addTab("Misiones", questPanel);
+        tabbedPane.addTab("Aventura", adventurePanel);
+    }
+
+    // nueva partida: se borra todo y se crean las 3 misiones del juego
+    public void startNewGame() {
+        replaceState(new GameState());
+        gameController.createDefaultQuests();
+        currentFile = null;
+        modified = false;
+        updateStatus();
+        refreshAll();
+        txtInfo.append("Se empezó una partida nueva.\n");
+    }
+
+    // regresa true si se pudo cargar la partida
+    public boolean loadGameFromFile() {
+        JFileChooser chooser = new JFileChooser(saveFolder);
+        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return false;
+        }
+
+        String path = chooser.getSelectedFile().getAbsolutePath();
+        if (!persistence.fileExists(path)) {
+            showError("El archivo seleccionado no existe.");
+            return false;
+        }
+
+        try {
+            GameState loaded = persistence.loadGame(path);
+            // solo se cambian los datos si la carga salió bien
+            replaceState(loaded);
+            currentFile = path;
+            modified = false;
+            updateStatus();
+            refreshAll();
+            txtInfo.append("Partida cargada desde " + path + "\n");
+            JOptionPane.showMessageDialog(this, "La partida se cargó correctamente.");
+            return true;
+        } catch (FileNotFoundException e) {
+            showError("No se encontró el archivo: " + e.getMessage());
+        } catch (InvalidClassException e) {
+            showError("La partida se guardó con una versión diferente del juego y no se puede cargar.");
+        } catch (StreamCorruptedException e) {
+            showError("El archivo no es una partida válida o está dañado.");
+        } catch (IOException e) {
+            showError("Error al leer la partida: " + e.getMessage());
+        } catch (ClassNotFoundException e) {
+            showError("No se pudo recuperar un objeto de la partida: " + e.getMessage());
+        }
+        return false;
     }
 
     // los paneles llaman a este método cada vez que cambian algo
@@ -93,6 +151,7 @@ public class MainFrame extends javax.swing.JFrame {
         characterPanel.refreshData();
         inventoryPanel.refreshData();
         questPanel.refreshData();
+        adventurePanel.refreshData();
     }
 
     // se vacían los repositorios antes de copiar los nuevos datos para no duplicar registros
@@ -106,6 +165,9 @@ public class MainFrame extends javax.swing.JFrame {
         for (Quest quest : newState.getQuests().getAll()) {
             gameState.getQuests().add(quest);
         }
+        gameState.setPlayer(newState.getPlayer());
+        gameState.setCurrentLocation(newState.getCurrentLocation());
+        gameController.cancelCombat();
     }
 
     private void showError(String message) {
@@ -138,9 +200,10 @@ public class MainFrame extends javax.swing.JFrame {
         mniCharacters = new javax.swing.JMenuItem();
         mniInventory = new javax.swing.JMenuItem();
         mniQuests = new javax.swing.JMenuItem();
+        mniAdventure = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("RPG Character Manager");
+        setTitle("RPG POO");
 
         pnlSave.setBorder(javax.swing.BorderFactory.createTitledBorder("Partida"));
         pnlSave.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
@@ -195,6 +258,10 @@ public class MainFrame extends javax.swing.JFrame {
         mniQuests.addActionListener(this::mniQuestsActionPerformed);
         mnuNavigation.add(mniQuests);
 
+        mniAdventure.setText("Aventura");
+        mniAdventure.addActionListener(this::mniAdventureActionPerformed);
+        mnuNavigation.add(mniAdventure);
+
         jMenuBar1.add(mnuNavigation);
 
         setJMenuBar(jMenuBar1);
@@ -238,6 +305,8 @@ public class MainFrame extends javax.swing.JFrame {
             inventoryPanel.refreshData();
         } else if (tabbedPane.getSelectedIndex() == 2) {
             questPanel.refreshData();
+        } else if (tabbedPane.getSelectedIndex() == 3) {
+            adventurePanel.refreshData();
         }
     }//GEN-LAST:event_tabbedPaneStateChanged
 
@@ -257,8 +326,12 @@ public class MainFrame extends javax.swing.JFrame {
         tabbedPane.setSelectedIndex(2);
     }//GEN-LAST:event_mniQuestsActionPerformed
 
+    private void mniAdventureActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mniAdventureActionPerformed
+        tabbedPane.setSelectedIndex(3);
+    }//GEN-LAST:event_mniAdventureActionPerformed
+
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
-        JFileChooser chooser = new JFileChooser();
+        JFileChooser chooser = new JFileChooser(saveFolder);
         if (currentFile != null) {
             chooser.setSelectedFile(new File(currentFile));
         }
@@ -288,38 +361,7 @@ public class MainFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnSaveActionPerformed
 
     private void btnLoadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoadActionPerformed
-        JFileChooser chooser = new JFileChooser();
-        if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
-            return;
-        }
-
-        String path = chooser.getSelectedFile().getAbsolutePath();
-        if (!persistence.fileExists(path)) {
-            showError("El archivo seleccionado no existe.");
-            return;
-        }
-
-        try {
-            GameState loaded = persistence.loadGame(path);
-            // solo se cambian los datos si la carga salió bien
-            replaceState(loaded);
-            currentFile = path;
-            modified = false;
-            updateStatus();
-            refreshAll();
-            txtInfo.append("Partida cargada desde " + path + "\n");
-            JOptionPane.showMessageDialog(this, "La partida se cargó correctamente.");
-        } catch (FileNotFoundException e) {
-            showError("No se encontró el archivo: " + e.getMessage());
-        } catch (InvalidClassException e) {
-            showError("La partida se guardó con una versión diferente del juego y no se puede cargar.");
-        } catch (StreamCorruptedException e) {
-            showError("El archivo no es una partida válida o está dañado.");
-        } catch (IOException e) {
-            showError("Error al leer la partida: " + e.getMessage());
-        } catch (ClassNotFoundException e) {
-            showError("No se pudo recuperar un objeto de la partida: " + e.getMessage());
-        }
+        loadGameFromFile();
     }//GEN-LAST:event_btnLoadActionPerformed
 
     private void btnNewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNewActionPerformed
@@ -331,17 +373,11 @@ public class MainFrame extends javax.swing.JFrame {
                 return;
             }
         }
-
-        replaceState(new GameState());
-        currentFile = null;
-        modified = false;
-        updateStatus();
-        refreshAll();
-        txtInfo.append("Se empezó una partida nueva.\n");
+        startNewGame();
     }//GEN-LAST:event_btnNewActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
-        JFileChooser chooser = new JFileChooser();
+        JFileChooser chooser = new JFileChooser(saveFolder);
         if (currentFile != null) {
             chooser.setSelectedFile(new File(currentFile));
         }
@@ -376,31 +412,6 @@ public class MainFrame extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnDeleteActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new MainFrame().setVisible(true));
-    }
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnLoad;
@@ -410,6 +421,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblInfo;
     private javax.swing.JLabel lblStatus;
+    private javax.swing.JMenuItem mniAdventure;
     private javax.swing.JMenuItem mniCharacters;
     private javax.swing.JMenuItem mniExit;
     private javax.swing.JMenuItem mniInventory;

@@ -38,4 +38,13 @@ public class GameWorld {
     public List<Location> getLocations() {
         return locations;
     }
+
+    public Location getLocation(String name) {
+        for (Location location : locations) {
+            if (location.getName().equals(name)) {
+                return location;
+            }
+        }
+        return null;
+    }
 }

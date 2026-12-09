@@ -7,6 +7,7 @@ package com.mycompany.proyectorpg_poo.view;
 import com.mycompany.proyectorpg_poo.Character;
 import com.mycompany.proyectorpg_poo.InvalidCharacterStateException;
 import com.mycompany.proyectorpg_poo.controller.CharacterController;
+import com.mycompany.proyectorpg_poo.patterns.strategy.AttackStrategy;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -74,9 +75,17 @@ public class CharacterPanel extends javax.swing.JPanel {
             armor = character.getEquipment().getArmor().getName();
         }
 
+        // habilidades = las estrategias de ataque que puede usar
+        String skills = "";
+        for (AttackStrategy strategy : character.getAvailableStrategies()) {
+            skills += strategy.getName() + " ";
+        }
+
         txtDetails.setText("Nombre: " + character.getName()
                 + "\nTipo: " + character.getCharacterType()
                 + "\nNivel: " + character.getLevel()
+                + "\nExperiencia: " + character.getExperience() + "/" + (100 * character.getLevel())
+                + "\nHabilidades: " + skills
                 + "\nSalud: " + character.getHealth() + "/" + character.getMaxHealth()
                 + "\nEstado: " + (character.isAlive() ? "Vivo" : "Muerto")
                 + "\nFuerza: " + character.getStrength()

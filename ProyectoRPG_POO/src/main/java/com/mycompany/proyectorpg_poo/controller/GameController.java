@@ -15,6 +15,7 @@ import com.mycompany.proyectorpg_poo.patterns.observer.GameEventManager;
 import com.mycompany.proyectorpg_poo.systems.CombatSystem;
 import com.mycompany.proyectorpg_poo.systems.ExperienceSystem;
 import com.mycompany.proyectorpg_poo.systems.LootManager;
+import java.util.List;
 
 /**
  * Controla la partida: el jugador, el lugar actual y la exploración.
@@ -29,9 +30,6 @@ public class GameController {
     private InventoryController inventoryController;
     private GameWorld world = new GameWorld();
     private LootManager lootManager = new LootManager();
-
-    private Character player;
-    private Location currentLocation;
     private CombatSystem combat;
 
     public GameController(GameState gameState, GameEventManager eventManager,
@@ -60,15 +58,16 @@ public class GameController {
         gameState.getQuests().add(dragon);
     }
 
+    // el jugador y el lugar se guardan en el GameState para que se guarden con la partida
     public void travelTo(Location location) {
-        currentLocation = location;
+        gameState.setCurrentLocation(location.getName());
         eventManager.notify(new GameEvent(GameEvent.Type.LOCATION_REACHED, location.getName(),
-                player.getName() + " llegó a " + location.getName() + "."));
+                getPlayer().getName() + " llegó a " + location.getName() + "."));
     }
 
     // explorar siempre es un combate
     public CombatSystem explore() throws InvalidCharacterStateException {
-        combat = new CombatSystem(player, currentLocation.createEncounter().getEnemies(),
+        combat = new CombatSystem(getPlayer(), getCurrentLocation().createEncounter().getEnemies(),
                 experienceSystem, lootManager, eventManager);
         return combat;
     }
@@ -78,8 +77,8 @@ public class GameController {
         if (!combat.isPlayerWinner()) {
             return null;
         }
-        Item item = currentLocation.findItem(inventoryController.getNextItemId());
-        if (lootManager.giveItem(player, item)) {
+        Item item = getCurrentLocation().findItem(inventoryController.getNextItemId());
+        if (lootManager.giveItem(getPlayer(), item)) {
             return item;
         }
         return null;
@@ -89,19 +88,28 @@ public class GameController {
         return world;
     }
 
+    public List<Character> getCharacters() {
+        return gameState.getCharacters().getAll();
+    }
+
     public Character getPlayer() {
-        return player;
+        return gameState.getPlayer();
     }
 
     public void setPlayer(Character player) {
-        this.player = player;
+        gameState.setPlayer(player);
     }
 
     public Location getCurrentLocation() {
-        return currentLocation;
+        return world.getLocation(gameState.getCurrentLocation());
     }
 
     public CombatSystem getCombat() {
         return combat;
+    }
+
+    // al cargar o empezar otra partida el combate que había se pierde
+    public void cancelCombat() {
+        combat = null;
     }
 }

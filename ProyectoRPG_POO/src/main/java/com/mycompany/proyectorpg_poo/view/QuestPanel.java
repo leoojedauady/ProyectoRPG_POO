@@ -5,9 +5,9 @@
 package com.mycompany.proyectorpg_poo.view;
 
 import com.mycompany.proyectorpg_poo.Character;
-import com.mycompany.proyectorpg_poo.Difficulty;
 import com.mycompany.proyectorpg_poo.InvalidQuestOperationException;
 import com.mycompany.proyectorpg_poo.Quest;
+import com.mycompany.proyectorpg_poo.QuestObjective;
 import com.mycompany.proyectorpg_poo.controller.QuestController;
 import javax.swing.DefaultListModel;
 import javax.swing.JOptionPane;
@@ -77,20 +77,16 @@ public class QuestPanel extends javax.swing.JPanel {
                 + "\nDificultad: " + quest.getDifficulty()
                 + "\nEstado: " + quest.getStatus()
                 + "\nRecompensa: " + quest.getExperienceReward() + " XP y " + quest.getGoldReward() + " de oro"
-                + "\nDescripción: " + quest.getDescription());
+                + "\nDescripción: " + quest.getDescription()
+                + "\nObjetivos:");
+        for (QuestObjective objective : quest.getObjectives()) {
+            txtQuestInfo.append("\n - " + objective.getDescription() + ": " + objective.getProgress());
+        }
 
         for (Character character : quest.getParticipants()) {
             listModel.addElement(character);
         }
         lstParticipants.setModel(listModel);
-    }
-
-    private void clearForm() {
-        txtQuestName.setText("");
-        txtDescription.setText("");
-        cmbDifficulty.setSelectedIndex(0);
-        spnExperience.setValue(100);
-        spnGold.setValue(50);
     }
 
     private Quest getSelectedQuest() {
@@ -111,19 +107,6 @@ public class QuestPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        pnlRegisterQuest = new javax.swing.JPanel();
-        lblQuestName = new javax.swing.JLabel();
-        txtQuestName = new javax.swing.JTextField();
-        lblDifficulty = new javax.swing.JLabel();
-        cmbDifficulty = new javax.swing.JComboBox<>();
-        lblExperience = new javax.swing.JLabel();
-        spnExperience = new javax.swing.JSpinner();
-        lblGold = new javax.swing.JLabel();
-        spnGold = new javax.swing.JSpinner();
-        lblDescription = new javax.swing.JLabel();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        txtDescription = new javax.swing.JTextArea();
-        btnRegisterQuest = new javax.swing.JButton();
         lblQuests = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblQuests = new javax.swing.JTable();
@@ -137,89 +120,8 @@ public class QuestPanel extends javax.swing.JPanel {
         cmbCharacter = new javax.swing.JComboBox<>();
         btnAddParticipant = new javax.swing.JButton();
         btnRemoveParticipant = new javax.swing.JButton();
-        btnComplete = new javax.swing.JButton();
-        btnFail = new javax.swing.JButton();
 
-        pnlRegisterQuest.setBorder(javax.swing.BorderFactory.createTitledBorder("Registrar misión"));
-
-        lblQuestName.setText("Nombre:");
-
-        lblDifficulty.setText("Dificultad:");
-
-        cmbDifficulty.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "EASY", "NORMAL", "HARD", "EPIC" }));
-
-        lblExperience.setText("Recompensa (XP):");
-
-        spnExperience.setModel(new javax.swing.SpinnerNumberModel(100, 0, 99999, 10));
-
-        lblGold.setText("Recompensa (oro):");
-
-        spnGold.setModel(new javax.swing.SpinnerNumberModel(50, 0, 99999, 10));
-
-        lblDescription.setText("Descripción:");
-
-        txtDescription.setColumns(20);
-        txtDescription.setLineWrap(true);
-        txtDescription.setRows(4);
-        txtDescription.setWrapStyleWord(true);
-        jScrollPane2.setViewportView(txtDescription);
-
-        btnRegisterQuest.setText("Registrar misión");
-        btnRegisterQuest.addActionListener(this::btnRegisterQuestActionPerformed);
-
-        javax.swing.GroupLayout pnlRegisterQuestLayout = new javax.swing.GroupLayout(pnlRegisterQuest);
-        pnlRegisterQuest.setLayout(pnlRegisterQuestLayout);
-        pnlRegisterQuestLayout.setHorizontalGroup(
-            pnlRegisterQuestLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlRegisterQuestLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(pnlRegisterQuestLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(pnlRegisterQuestLayout.createSequentialGroup()
-                        .addGroup(pnlRegisterQuestLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblQuestName)
-                            .addComponent(lblDifficulty)
-                            .addComponent(lblExperience)
-                            .addComponent(lblGold))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(pnlRegisterQuestLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtQuestName, javax.swing.GroupLayout.DEFAULT_SIZE, 150, Short.MAX_VALUE)
-                            .addComponent(cmbDifficulty, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(spnExperience, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(spnGold, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                    .addComponent(lblDescription)
-                    .addComponent(jScrollPane2)
-                    .addComponent(btnRegisterQuest, javax.swing.GroupLayout.Alignment.TRAILING))
-                .addContainerGap())
-        );
-        pnlRegisterQuestLayout.setVerticalGroup(
-            pnlRegisterQuestLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlRegisterQuestLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(pnlRegisterQuestLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblQuestName)
-                    .addComponent(txtQuestName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(pnlRegisterQuestLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblDifficulty)
-                    .addComponent(cmbDifficulty, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(pnlRegisterQuestLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblExperience)
-                    .addComponent(spnExperience, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(pnlRegisterQuestLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblGold)
-                    .addComponent(spnGold, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(lblDescription)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnRegisterQuest)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
-        lblQuests.setText("Misiones registradas:");
+        lblQuests.setText("Misiones:");
 
         tblQuests.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -265,12 +167,6 @@ public class QuestPanel extends javax.swing.JPanel {
         btnRemoveParticipant.setText("Quitar participante");
         btnRemoveParticipant.addActionListener(this::btnRemoveParticipantActionPerformed);
 
-        btnComplete.setText("Completar misión");
-        btnComplete.addActionListener(this::btnCompleteActionPerformed);
-
-        btnFail.setText("Marcar como fallida");
-        btnFail.addActionListener(this::btnFailActionPerformed);
-
         javax.swing.GroupLayout pnlSelectedLayout = new javax.swing.GroupLayout(pnlSelected);
         pnlSelected.setLayout(pnlSelectedLayout);
         pnlSelectedLayout.setHorizontalGroup(
@@ -291,11 +187,7 @@ public class QuestPanel extends javax.swing.JPanel {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnAddParticipant)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnRemoveParticipant))
-                    .addGroup(pnlSelectedLayout.createSequentialGroup()
-                        .addComponent(btnComplete)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnFail)))
+                        .addComponent(btnRemoveParticipant)))
                 .addContainerGap())
         );
         pnlSelectedLayout.setVerticalGroup(
@@ -314,10 +206,6 @@ public class QuestPanel extends javax.swing.JPanel {
                     .addComponent(cmbCharacter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnAddParticipant)
                     .addComponent(btnRemoveParticipant))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(pnlSelectedLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnComplete)
-                    .addComponent(btnFail))
                 .addContainerGap())
         );
 
@@ -327,8 +215,6 @@ public class QuestPanel extends javax.swing.JPanel {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(pnlRegisterQuest, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblQuests)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 480, Short.MAX_VALUE)
@@ -339,10 +225,6 @@ public class QuestPanel extends javax.swing.JPanel {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(pnlRegisterQuest, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
                 .addComponent(lblQuests)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 140, Short.MAX_VALUE)
@@ -351,19 +233,6 @@ public class QuestPanel extends javax.swing.JPanel {
                 .addContainerGap())
         );
     }// </editor-fold>//GEN-END:initComponents
-
-    private void btnRegisterQuestActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegisterQuestActionPerformed
-        try {
-            Difficulty difficulty = Difficulty.valueOf((String) cmbDifficulty.getSelectedItem());
-            Quest quest = controller.registerQuest(txtQuestName.getText(), txtDescription.getText(), difficulty,
-                    (int) spnExperience.getValue(), (int) spnGold.getValue());
-            mainFrame.addInfo("Misión registrada: " + quest.getName());
-            clearForm();
-            refreshData();
-        } catch (InvalidQuestOperationException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Datos inválidos", JOptionPane.WARNING_MESSAGE);
-        }
-    }//GEN-LAST:event_btnRegisterQuestActionPerformed
 
     private void tblQuestsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblQuestsMouseClicked
         showQuestDetails();
@@ -406,65 +275,19 @@ public class QuestPanel extends javax.swing.JPanel {
         refreshData();
     }//GEN-LAST:event_btnRemoveParticipantActionPerformed
 
-    private void btnCompleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCompleteActionPerformed
-        Quest quest = getSelectedQuest();
-        if (quest == null) {
-            return;
-        }
-
-        try {
-            controller.completeQuest(quest);
-            mainFrame.addInfo("Misión completada: " + quest.getName() + ". Cada participante recibió "
-                    + quest.getGoldReward() + " de oro.");
-        } catch (InvalidQuestOperationException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Operación no permitida", JOptionPane.WARNING_MESSAGE);
-        }
-        refreshData();
-    }//GEN-LAST:event_btnCompleteActionPerformed
-
-    private void btnFailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFailActionPerformed
-        Quest quest = getSelectedQuest();
-        if (quest == null) {
-            return;
-        }
-
-        try {
-            controller.failQuest(quest);
-            mainFrame.addInfo("La misión " + quest.getName() + " falló.");
-        } catch (InvalidQuestOperationException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Operación no permitida", JOptionPane.WARNING_MESSAGE);
-        }
-        refreshData();
-    }//GEN-LAST:event_btnFailActionPerformed
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAddParticipant;
-    private javax.swing.JButton btnComplete;
-    private javax.swing.JButton btnFail;
-    private javax.swing.JButton btnRegisterQuest;
     private javax.swing.JButton btnRemoveParticipant;
     private javax.swing.JComboBox<Character> cmbCharacter;
-    private javax.swing.JComboBox<String> cmbDifficulty;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JLabel lblCharacter;
-    private javax.swing.JLabel lblDescription;
-    private javax.swing.JLabel lblDifficulty;
-    private javax.swing.JLabel lblExperience;
-    private javax.swing.JLabel lblGold;
     private javax.swing.JLabel lblParticipants;
-    private javax.swing.JLabel lblQuestName;
     private javax.swing.JLabel lblQuests;
     private javax.swing.JList<Character> lstParticipants;
-    private javax.swing.JPanel pnlRegisterQuest;
     private javax.swing.JPanel pnlSelected;
-    private javax.swing.JSpinner spnExperience;
-    private javax.swing.JSpinner spnGold;
     private javax.swing.JTable tblQuests;
-    private javax.swing.JTextArea txtDescription;
     private javax.swing.JTextArea txtQuestInfo;
-    private javax.swing.JTextField txtQuestName;
     // End of variables declaration//GEN-END:variables
 }
