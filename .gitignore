@@ -1,0 +1,22 @@
+# Archivos compilados de Java
+*.class
+
+# Archivos empaquetados / comprimidos
+*.jar
+*.war
+*.ear
+*.nar
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Carpetas de salida de Maven / NetBeans
+target/
+build/
+dist/
+nbproject/private/
+
+# Logs de la JVM
+hs_err_pid*
+replay_pid*
