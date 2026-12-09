@@ -19,7 +19,6 @@ public class QuestController {
 
     private final Repository<Quest> quests;
     private final Repository<Character> characters;
-    private int nextQuestId = 1;
 
     public QuestController(Repository<Quest> quests, Repository<Character> characters) {
         this.quests = quests;
@@ -32,10 +31,21 @@ public class QuestController {
             throw new InvalidQuestOperationException("La misión debe tener un nombre.");
         }
 
-        Quest quest = new Quest(nextQuestId++, name.trim(), description.trim(),
+        Quest quest = new Quest(getNextQuestId(), name.trim(), description.trim(),
                 difficulty, experienceReward, goldReward);
         quests.add(quest);
         return quest;
+    }
+
+    // se busca el id más alto para que no se repitan después de cargar una partida
+    private int getNextQuestId() {
+        int max = 0;
+        for (Quest quest : quests.getAll()) {
+            if (quest.getId() > max) {
+                max = quest.getId();
+            }
+        }
+        return max + 1;
     }
 
     public void addParticipant(Quest quest, Character character) throws InvalidQuestOperationException {
