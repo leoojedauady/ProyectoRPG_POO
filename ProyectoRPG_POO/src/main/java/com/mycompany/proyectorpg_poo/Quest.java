@@ -187,4 +187,8 @@ public class Quest implements Serializable {
     public List<Character> getParticipants() {
         return new ArrayList<>(participants);
     }
+
+    public List<QuestObjective> getObjectives() {
+        return new ArrayList<>(objectives);
+    }
 }

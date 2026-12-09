@@ -9,6 +9,8 @@ import com.mycompany.proyectorpg_poo.MagicCaster;
 import com.mycompany.proyectorpg_poo.Potion;
 import com.mycompany.proyectorpg_poo.RangedAttacker;
 import com.mycompany.proyectorpg_poo.model.enemies.Enemy;
+import com.mycompany.proyectorpg_poo.patterns.observer.GameEvent;
+import com.mycompany.proyectorpg_poo.patterns.observer.GameEventManager;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,11 +26,12 @@ public class CombatSystem {
     private List<Enemy> enemies;
     private ExperienceSystem experienceSystem;
     private LootManager lootManager;
+    private GameEventManager eventManager;
     private boolean finished;
     private boolean playerWon;
 
     public CombatSystem(Character player, List<Enemy> enemies, ExperienceSystem experienceSystem,
-            LootManager lootManager) throws InvalidCharacterStateException {
+            LootManager lootManager, GameEventManager eventManager) throws InvalidCharacterStateException {
         if (player == null || !player.isAlive()) {
             throw new InvalidCharacterStateException("El personaje no puede empezar un combate.");
         }
@@ -40,6 +43,7 @@ public class CombatSystem {
         this.enemies = new ArrayList<>(enemies);
         this.experienceSystem = experienceSystem;
         this.lootManager = lootManager;
+        this.eventManager = eventManager;
         this.finished = false;
         this.playerWon = false;
     }
@@ -53,7 +57,8 @@ public class CombatSystem {
 
         player.attack(target);
         if (!target.isAlive()) {
-            System.out.println(target.getName() + " fue derrotado.");
+            eventManager.notify(new GameEvent(GameEvent.Type.ENEMY_DEFEATED, target.getEnemyType(),
+                    target.getName() + " fue derrotado."));
         }
         endPlayerTurn();
     }
@@ -120,7 +125,8 @@ public class CombatSystem {
         finished = true;
         playerWon = false;
 
-        System.out.println(player.getName() + " fue derrotado.");
+        eventManager.notify(new GameEvent(GameEvent.Type.PLAYER_DEFEATED, player.getName(),
+                player.getName() + " fue derrotado."));
         player.revive();
 
         int lostGold = player.getInventory().getGold() / 2;

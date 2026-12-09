@@ -9,6 +9,7 @@ import com.mycompany.proyectorpg_poo.Difficulty;
 import com.mycompany.proyectorpg_poo.InvalidQuestOperationException;
 import com.mycompany.proyectorpg_poo.Quest;
 import com.mycompany.proyectorpg_poo.Repository;
+import com.mycompany.proyectorpg_poo.systems.QuestManager;
 import java.util.List;
 
 /**
@@ -19,10 +20,12 @@ public class QuestController {
 
     private final Repository<Quest> quests;
     private final Repository<Character> characters;
+    private final QuestManager questManager;
 
-    public QuestController(Repository<Quest> quests, Repository<Character> characters) {
+    public QuestController(Repository<Quest> quests, Repository<Character> characters, QuestManager questManager) {
         this.quests = quests;
         this.characters = characters;
+        this.questManager = questManager;
     }
 
     public Quest registerQuest(String name, String description, Difficulty difficulty,
@@ -56,8 +59,9 @@ public class QuestController {
         quest.removeParticipant(character);
     }
 
+    // da oro y experiencia a los participantes
     public void completeQuest(Quest quest) throws InvalidQuestOperationException {
-        quest.completeQuest();
+        questManager.completeQuest(quest);
     }
 
     public void failQuest(Quest quest) throws InvalidQuestOperationException {

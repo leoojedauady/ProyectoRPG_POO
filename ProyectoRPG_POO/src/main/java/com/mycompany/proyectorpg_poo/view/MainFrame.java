@@ -11,6 +11,11 @@ import com.mycompany.proyectorpg_poo.Quest;
 import com.mycompany.proyectorpg_poo.controller.CharacterController;
 import com.mycompany.proyectorpg_poo.controller.InventoryController;
 import com.mycompany.proyectorpg_poo.controller.QuestController;
+import com.mycompany.proyectorpg_poo.patterns.observer.GameEventManager;
+import com.mycompany.proyectorpg_poo.patterns.observer.GameLogObserver;
+import com.mycompany.proyectorpg_poo.patterns.observer.QuestProgressObserver;
+import com.mycompany.proyectorpg_poo.systems.ExperienceSystem;
+import com.mycompany.proyectorpg_poo.systems.QuestManager;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -37,6 +42,10 @@ public class MainFrame extends javax.swing.JFrame {
     private String currentFile; // archivo de la partida actual (null si no se ha guardado)
     private boolean modified;
 
+    private GameEventManager eventManager;
+    private ExperienceSystem experienceSystem;
+    private QuestManager questManager;
+
     /**
      * Creates new form MainFrame
      */
@@ -47,9 +56,16 @@ public class MainFrame extends javax.swing.JFrame {
         gameState = new GameState();
         persistence = new GamePersistence();
 
+        // OBSERVER: los dos observadores se enteran de los eventos del juego
+        eventManager = new GameEventManager();
+        experienceSystem = new ExperienceSystem(eventManager);
+        questManager = new QuestManager(gameState.getQuests(), experienceSystem, eventManager);
+        eventManager.subscribe(new GameLogObserver());
+        eventManager.subscribe(new QuestProgressObserver(questManager));
+
         characterPanel = new CharacterPanel(new CharacterController(gameState.getCharacters()), this);
         inventoryPanel = new InventoryPanel(new InventoryController(gameState.getCharacters()), this);
-        questPanel = new QuestPanel(new QuestController(gameState.getQuests(), gameState.getCharacters()), this);
+        questPanel = new QuestPanel(new QuestController(gameState.getQuests(), gameState.getCharacters(), questManager), this);
 
         tabbedPane.addTab("Personajes", characterPanel);
         tabbedPane.addTab("Inventario", inventoryPanel);

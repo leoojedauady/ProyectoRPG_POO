@@ -1,6 +1,8 @@
 package com.mycompany.proyectorpg_poo.systems;
 
 import com.mycompany.proyectorpg_poo.Character;
+import com.mycompany.proyectorpg_poo.patterns.observer.GameEvent;
+import com.mycompany.proyectorpg_poo.patterns.observer.GameEventManager;
 
 /**
  * Experiencia y subir de nivel.
@@ -9,6 +11,12 @@ import com.mycompany.proyectorpg_poo.Character;
  * @author LeoMija
  */
 public class ExperienceSystem {
+
+    private GameEventManager eventManager;
+
+    public ExperienceSystem(GameEventManager eventManager) {
+        this.eventManager = eventManager;
+    }
 
     public int getExperienceToNextLevel(int level) {
         return 100 * level;
@@ -27,6 +35,8 @@ public class ExperienceSystem {
             experience -= getExperienceToNextLevel(character.getLevel());
             character.levelUp();
             levelsGained++;
+            eventManager.notify(new GameEvent(GameEvent.Type.LEVEL_UP, character.getName(),
+                    character.getName() + " subió al nivel " + character.getLevel()));
         }
 
         character.setExperience(experience);
