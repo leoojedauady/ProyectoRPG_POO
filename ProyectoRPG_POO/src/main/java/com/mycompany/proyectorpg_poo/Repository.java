@@ -4,6 +4,7 @@
  */
 package com.mycompany.proyectorpg_poo;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -13,7 +14,9 @@ import java.util.function.Predicate;
  * @author LeoMija
  */
 
-public class Repository<T> {
+public class Repository<T> implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private List<T> items = new ArrayList<>();
 
     public void add(T item) {
@@ -29,6 +32,10 @@ public class Repository<T> {
             return items.get(index);
         }
         return null;
+    }
+
+    public void clear() {
+        items.clear();
     }
 
     public int size() {

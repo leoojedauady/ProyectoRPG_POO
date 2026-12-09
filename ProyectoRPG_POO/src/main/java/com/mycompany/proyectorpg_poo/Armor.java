@@ -9,6 +9,7 @@ package com.mycompany.proyectorpg_poo;
  * @author LeoMija
  */
 public class Armor extends Item {
+    private static final long serialVersionUID = 1L;
 
     private int defense;
     private int durability;

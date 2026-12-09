@@ -4,9 +4,11 @@
  */
 package com.mycompany.proyectorpg_poo;
 
+import java.io.Serializable;
 import java.util.List;
 
-public class Inventory {
+public class Inventory implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private int capacity;
     private Repository<Item> items; // Se reemplaza List<Item> por Repository<Item>

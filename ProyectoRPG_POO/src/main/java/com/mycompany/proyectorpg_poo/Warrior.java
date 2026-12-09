@@ -5,6 +5,7 @@
 package com.mycompany.proyectorpg_poo;
 
 public class Warrior extends Character {
+    private static final long serialVersionUID = 1L;
 
     private Weapon weapon;
 
